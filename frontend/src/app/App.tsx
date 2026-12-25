@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Clock, X } from "lucide-react";
+import { AlertTriangle, Check, Clock, X } from "lucide-react";
 import { useDienstplanStore } from "../hooks/useDienstplanStore";
 import { DEFAULT_GROUPS, Employee, EmployeeInfoInput, PrintJobItem } from "../types/dienstplan";
 import { subscribePopoutClosed } from "../utils/syncChannel";
@@ -46,6 +46,7 @@ function MainApp() {
     employees,
     fileName,
     hasUnsavedChanges,
+    lastSavedFeedback,
     error,
     clearError,
     addEmployee,
@@ -239,6 +240,12 @@ function MainApp() {
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
                     Ungespeichert
+                  </span>
+                )}
+                {!hasUnsavedChanges && lastSavedFeedback && (
+                  <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-medium shrink-0">
+                    <Check size={10} />
+                    Gespeichert
                   </span>
                 )}
               </span>

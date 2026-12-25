@@ -14,6 +14,10 @@ import {
 export const STORAGE_KEY = "dienstplan-pro-data-v1";
 export const DEFAULT_FILE_NAME = "dienstplan.json";
 
+const HANDLE_DB_NAME = "dienstplan-pro-handles";
+const HANDLE_STORE_NAME = "handles";
+const ACTIVE_HANDLE_KEY = "active-file";
+
 const GROUP_ORDER = [
   "Wichtel",
   "Zwerge",
@@ -180,7 +184,78 @@ export function saveToLocalStorage(groups: GroupDto[], employees: Employee[]): v
   }
 }
 
+// ─── IndexedDB Persistenz für FileSystemFileHandle (Chrome / Edge / Brave) ─────
+
+function openHandleDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") {
+      reject(new Error("IndexedDB nicht verfügbar"));
+      return;
+    }
+    const req = indexedDB.open(HANDLE_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(HANDLE_STORE_NAME)) {
+        db.createObjectStore(HANDLE_STORE_NAME);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function saveStoredFileHandle(handle: FileSystemFileHandle): Promise<void> {
+  try {
+    const db = await openHandleDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(HANDLE_STORE_NAME, "readwrite");
+      tx.objectStore(HANDLE_STORE_NAME).put(handle, ACTIVE_HANDLE_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {
+    // Ignoriere IndexedDB-Fehler (z. B. Inkognito-Modus)
+  }
+}
+
+export async function loadStoredFileHandle(): Promise<FileSystemFileHandle | null> {
+  try {
+    const db = await openHandleDb();
+    const handle = await new Promise<FileSystemFileHandle | null>((resolve, reject) => {
+      const tx = db.transaction(HANDLE_STORE_NAME, "readonly");
+      const req = tx.objectStore(HANDLE_STORE_NAME).get(ACTIVE_HANDLE_KEY);
+      req.onsuccess = () => resolve((req.result as FileSystemFileHandle | undefined) ?? null);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    return handle;
+  } catch {
+    return null;
+  }
+}
+
+export async function clearStoredFileHandle(): Promise<void> {
+  try {
+    const db = await openHandleDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(HANDLE_STORE_NAME, "readwrite");
+      tx.objectStore(HANDLE_STORE_NAME).delete(ACTIVE_HANDLE_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {
+    // Ignoriere IndexedDB-Fehler
+  }
+}
+
 // ─── File System Access API + Browser-Fallback ────────────────────────────────
+
+type PermissionCapableHandle = FileSystemFileHandle & {
+  queryPermission?: (descriptor?: { mode?: "read" | "readwrite" }) => Promise<PermissionState>;
+  requestPermission?: (descriptor?: { mode?: "read" | "readwrite" }) => Promise<PermissionState>;
+};
 
 type FilePickerWindow = Window & {
   showOpenFilePicker?: (options?: {
@@ -202,6 +277,19 @@ const JSON_FILE_TYPES = [
 
 function isAbortError(err: unknown): boolean {
   return err instanceof DOMException && err.name === "AbortError";
+}
+
+async function ensureWritePermission(handle: FileSystemFileHandle): Promise<boolean> {
+  const permHandle = handle as PermissionCapableHandle;
+  if (typeof permHandle.queryPermission === "function") {
+    const current = await permHandle.queryPermission({ mode: "readwrite" });
+    if (current === "granted") return true;
+  }
+  if (typeof permHandle.requestPermission === "function") {
+    const requested = await permHandle.requestPermission({ mode: "readwrite" });
+    return requested === "granted";
+  }
+  return true;
 }
 
 function triggerJsonDownload(content: string, fileName: string): void {
@@ -285,14 +373,16 @@ export async function saveJsonFile(
 
   if (handle) {
     try {
-      const writable = await handle.createWritable();
-      await writable.write(content);
-      await writable.close();
-      return { fileName: handle.name || suggestedName, handle };
+      const permitted = await ensureWritePermission(handle);
+      if (permitted) {
+        const writable = await handle.createWritable();
+        await writable.write(content);
+        await writable.close();
+        return { fileName: handle.name || suggestedName, handle };
+      }
     } catch (err) {
       if (isAbortError(err)) return null;
-      // Falls Berechtigung abgelaufen ist, auf „Speichern unter“ zurückfallen
-      return saveJsonFileAs(data, suggestedName);
+      // Falls Datei verschoben/gelöscht wurde oder Rechte fehlen, auf „Speichern unter“ zurückfallen
     }
   }
 

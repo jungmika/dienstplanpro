@@ -26,7 +26,7 @@ export function Sidebar({
   }));
 
   return (
-    <aside className="w-56 shrink-0 border-r border-border bg-card flex flex-col sticky top-[53px] h-[calc(100vh-53px)] self-start overflow-hidden">
+    <aside className="w-56 shrink-0 border-r border-border bg-card flex flex-col sticky top-[3.35rem] h-[calc(100vh-3.35rem)] self-start overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2.5 border-b border-border shrink-0">
         <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
           Mitarbeiter

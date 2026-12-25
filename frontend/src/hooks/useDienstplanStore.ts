@@ -11,10 +11,13 @@ import {
 } from "../types/dienstplan";
 import {
   DEFAULT_FILE_NAME,
+  clearStoredFileHandle,
   loadFromLocalStorage,
+  loadStoredFileHandle,
   openJsonFile,
   saveJsonFile,
   saveJsonFileAs,
+  saveStoredFileHandle,
   saveToLocalStorage,
 } from "../utils/localStorageStore";
 import { notifyDataUpdated } from "../utils/syncChannel";
@@ -41,9 +44,11 @@ export function useDienstplanStore() {
   const [employees, setEmployees] = useState<Employee[]>(initialRef.current.employees);
   const [fileName, setFileName] = useState<string | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [lastSavedFeedback, setLastSavedFeedback] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fileHandleRef = useRef<FileSystemFileHandle | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
   const groupsRef = useRef(groups);
   const employeesRef = useRef(employees);
 
@@ -55,6 +60,42 @@ export function useDienstplanStore() {
     employeesRef.current = employees;
   }, [employees]);
 
+  // Zuletzt geöffnete Datei-Referenz aus IndexedDB wiederherstellen (Chrome/Edge/Brave)
+  useEffect(() => {
+    let active = true;
+    void loadStoredFileHandle().then((handle) => {
+      if (!active || !handle) return;
+      fileHandleRef.current = handle;
+      setFileName((prev) => prev ?? handle.name ?? null);
+    });
+    return () => {
+      active = false;
+      if (feedbackTimerRef.current !== null) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerSavedFeedback = useCallback(() => {
+    if (feedbackTimerRef.current !== null) {
+      window.clearTimeout(feedbackTimerRef.current);
+    }
+    setLastSavedFeedback(true);
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setLastSavedFeedback(false);
+      feedbackTimerRef.current = null;
+    }, 2500);
+  }, []);
+
+  const persistHandle = useCallback(async (handle: FileSystemFileHandle | null) => {
+    fileHandleRef.current = handle;
+    if (handle) {
+      await saveStoredFileHandle(handle);
+    } else {
+      await clearStoredFileHandle();
+    }
+  }, []);
+
   const persistLocal = useCallback((nextGroups: GroupDto[], nextEmployees: Employee[], markDirty = true) => {
     setGroups(nextGroups);
     setEmployees(nextEmployees);
@@ -63,6 +104,7 @@ export function useDienstplanStore() {
     saveToLocalStorage(nextGroups, nextEmployees);
     if (markDirty) {
       setHasUnsavedChanges(true);
+      setLastSavedFeedback(false);
     }
     notifyDataUpdated();
   }, []);
@@ -194,16 +236,17 @@ export function useDienstplanStore() {
     try {
       const result = await openJsonFile();
       if (!result) return false;
-      fileHandleRef.current = result.handle;
+      await persistHandle(result.handle);
       setFileName(result.fileName);
       setHasUnsavedChanges(false);
+      setLastSavedFeedback(false);
       persistLocal(result.data.groups, result.data.employees, false);
       return true;
     } catch (err) {
       setError(toErrorMessage(err, "Datei konnte nicht geöffnet werden."));
       return false;
     }
-  }, [persistLocal]);
+  }, [persistHandle, persistLocal]);
 
   const buildFileData = useCallback(
     (): DienstplanFileData => ({
@@ -224,30 +267,32 @@ export function useDienstplanStore() {
         fileName ?? DEFAULT_FILE_NAME
       );
       if (!result) return false;
-      fileHandleRef.current = result.handle;
+      await persistHandle(result.handle);
       setFileName(result.fileName);
       setHasUnsavedChanges(false);
+      triggerSavedFeedback();
       return true;
     } catch (err) {
       setError(toErrorMessage(err, "Datei konnte nicht gespeichert werden."));
       return false;
     }
-  }, [buildFileData, fileName]);
+  }, [buildFileData, fileName, persistHandle, triggerSavedFeedback]);
 
   const saveAsFile = useCallback(async (): Promise<boolean> => {
     setError(null);
     try {
       const result = await saveJsonFileAs(buildFileData(), fileName ?? DEFAULT_FILE_NAME);
       if (!result) return false;
-      fileHandleRef.current = result.handle;
+      await persistHandle(result.handle);
       setFileName(result.fileName);
       setHasUnsavedChanges(false);
+      triggerSavedFeedback();
       return true;
     } catch (err) {
       setError(toErrorMessage(err, "Datei konnte nicht gespeichert werden."));
       return false;
     }
-  }, [buildFileData, fileName]);
+  }, [buildFileData, fileName, persistHandle, triggerSavedFeedback]);
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -256,6 +301,7 @@ export function useDienstplanStore() {
     employees,
     fileName,
     hasUnsavedChanges,
+    lastSavedFeedback,
     error,
     clearError,
     addEmployee,
