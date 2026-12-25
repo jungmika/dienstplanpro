@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "exportedAt": "2026-12-25T12:00:00.000Z",
+  "groups": [
+    { "id": 1, "bezeichnung": "Wichtel", "land": "Zwergenland", "kibizHours": 80, "kibizMinutes": 0 },
+    { "id": 2, "bezeichnung": "Zwerge", "land": "Zwergenland", "kibizHours": 75, "kibizMinutes": 0 },
+    { "id": 3, "bezeichnung": "Riesenhöhle", "land": "Riesenland", "kibizHours": 70, "kibizMinutes": 30 },
+    { "id": 4, "bezeichnung": "Riesenwald", "land": "Riesenland", "kibizHours": 65, "kibizMinutes": 0 },
+    { "id": 5, "bezeichnung": "Leitung", "land": null, "kibizHours": 0, "kibizMinutes": 0 },
+    { "id": 6, "bezeichnung": "Raum- und Hauspflege", "land": null, "kibizHours": 0, "kibizMinutes": 0 }
+  ],
+  "employees": [
+    {
+      "id": "demo-1",
+      "name": "Anna Bergmann",
+      "weeklyHours": 38,
+      "weeklyMinutes": 30,
+      "group": "Leitung",
+      "groupId": 5,
+      "isAzubi": false,
+      "schedule": {
+        "Montag": { "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "17:00" } },
+        "Dienstag": { "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "17:00" } },
+        "Mittwoch": { "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "15:30" } },
+        "Donnerstag": { "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "17:00" } },
+        "Freitag": { "block1": { "start": "08:00", "end": "13:00" }, "block2": { "start": "", "end": "" } }
+      },
+      "azubiSchedule": {
+        "Montag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Dienstag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Mittwoch": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Donnerstag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Freitag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } }
+      }
+    },
+    {
+      "id": "demo-2",
+      "name": "Mia Schuster",
+      "weeklyHours": 39,
+      "weeklyMinutes": 0,
+      "group": "Wichtel",
+      "groupId": 1,
+      "isAzubi": false,
+      "schedule": {
+        "Montag": { "block1": { "start": "07:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "15:30" } },
+        "Dienstag": { "block1": { "start": "07:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "15:30" } },
+        "Mittwoch": { "block1": { "start": "07:30", "end": "12:30" }, "block2": { "start": "13:00", "end": "16:00" } },
+        "Donnerstag": { "block1": { "start": "08:00", "end": "13:00" }, "block2": { "start": "13:30", "end": "17:00" } },
+        "Freitag": { "block1": { "start": "07:00", "end": "13:30" }, "block2": { "start": "", "end": "" } }
+      },
+      "azubiSchedule": {
+        "Montag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Dienstag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Mittwoch": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Donnerstag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Freitag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } }
+      }
+    },
+    {
+      "id": "demo-3",
+      "name": "Lisa Weber (Azubi)",
+      "weeklyHours": 39,
+      "weeklyMinutes": 0,
+      "group": "Zwerge",
+      "groupId": 2,
+      "isAzubi": true,
+      "schedule": {
+        "Montag": { "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "16:30" } },
+        "Dienstag": { "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "16:30" } },
+        "Mittwoch": { "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "16:00" } },
+        "Donnerstag": { "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "16:30" } },
+        "Freitag": { "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "16:00" } }
+      },
+      "azubiSchedule": {
+        "Montag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "16:30" } },
+        "Dienstag": { "schule": true, "schuleHours": 7, "schuleMinutes": 45, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Mittwoch": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "16:00" } },
+        "Donnerstag": { "schule": true, "schuleHours": 7, "schuleMinutes": 45, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Freitag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "08:00", "end": "12:30" }, "block2": { "start": "13:00", "end": "16:00" } }
+      }
+    },
+    {
+      "id": "demo-4",
+      "name": "Tobias Renz",
+      "weeklyHours": 35,
+      "weeklyMinutes": 0,
+      "group": "Riesenhöhle",
+      "groupId": 3,
+      "isAzubi": false,
+      "schedule": {
+        "Montag": { "block1": { "start": "09:00", "end": "14:00" }, "block2": { "start": "14:30", "end": "16:30" } },
+        "Dienstag": { "block1": { "start": "09:00", "end": "14:00" }, "block2": { "start": "14:30", "end": "16:30" } },
+        "Mittwoch": { "block1": { "start": "09:00", "end": "14:00" }, "block2": { "start": "", "end": "" } },
+        "Donnerstag": { "block1": { "start": "09:00", "end": "14:00" }, "block2": { "start": "14:30", "end": "16:30" } },
+        "Freitag": { "block1": { "start": "09:00", "end": "14:00" }, "block2": { "start": "", "end": "" } }
+      },
+      "azubiSchedule": {
+        "Montag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Dienstag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Mittwoch": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Donnerstag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Freitag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } }
+      }
+    },
+    {
+      "id": "demo-5",
+      "name": "Felix Haas",
+      "weeklyHours": 25,
+      "weeklyMinutes": 0,
+      "group": "Riesenwald",
+      "groupId": 4,
+      "isAzubi": false,
+      "schedule": {
+        "Montag": { "block1": { "start": "07:00", "end": "12:00" }, "block2": { "start": "", "end": "" } },
+        "Dienstag": { "block1": { "start": "07:00", "end": "12:00" }, "block2": { "start": "", "end": "" } },
+        "Mittwoch": { "block1": { "start": "07:00", "end": "12:00" }, "block2": { "start": "", "end": "" } },
+        "Donnerstag": { "block1": { "start": "07:00", "end": "12:00" }, "block2": { "start": "", "end": "" } },
+        "Freitag": { "block1": { "start": "07:00", "end": "12:00" }, "block2": { "start": "", "end": "" } }
+      },
+      "azubiSchedule": {
+        "Montag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Dienstag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Mittwoch": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Donnerstag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } },
+        "Freitag": { "schule": false, "schuleHours": 0, "schuleMinutes": 0, "block1": { "start": "", "end": "" }, "block2": { "start": "", "end": "" } }
+      }
+    }
+  ]
+}
